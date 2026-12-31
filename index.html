@@ -2,41 +2,72 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dein Name – Produktdesign</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paul Prendke – Produktdesign</title>
 <style>
-  :root { --grund:#2f4bd8; --karte:#fff; --text:#14183a; --linie:#ff5a36; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { min-height:100vh; display:grid; place-items:center; padding:24px;
-         background:var(--grund); font-family:"Avenir Next","Segoe UI",sans-serif; }
-  /* Karte im Visitenkartenformat 85 x 55 */
-  main { position:relative; width:min(100%,510px); min-height:330px; padding:36px;
-         background:var(--karte); color:var(--text); border-radius:4px;
-         display:flex; flex-direction:column; justify-content:space-between; gap:32px; }
-  /* Maßlinie wie in einer technischen Zeichnung */
-  main::before { content:""; position:absolute; left:0; right:0; top:-18px; height:10px;
-         border:solid var(--linie); border-width:0 1px;
-         background:linear-gradient(var(--linie),var(--linie)) center/100% 1px no-repeat; }
-  h1 { font-size:clamp(2rem,8vw,2.8rem); line-height:1.05; }
-  p { line-height:1.5; }
-  a { color:var(--text); text-underline-offset:3px; overflow-wrap:anywhere; }
-  .status { font-weight:600; }
-  footer { font-size:.8rem; }
+  html,body { height:100%; overflow:hidden; background:#000; color:#fff;
+              font-family:"Helvetica Neue",Arial,sans-serif; }
+  .slide { position:fixed; inset:0; background-size:cover; background-position:center;
+           opacity:0; transition:opacity .8s; }
+  .slide.aktiv { opacity:1; }
+  button { position:fixed; top:0; bottom:0; width:50%; border:0; background:none; cursor:pointer; }
+  #zurueck { left:0; cursor:w-resize; } #weiter { right:0; cursor:e-resize; }
+  header,footer { position:fixed; left:0; right:0; padding:16px; pointer-events:none;
+                  text-shadow:0 0 8px rgba(0,0,0,.6); }
+  header { top:env(safe-area-inset-top,0); display:flex; justify-content:space-between; gap:12px; }
+  header a { color:#fff; pointer-events:auto; }
+  footer { bottom:env(safe-area-inset-bottom,0); }
+  svg { display:block; width:100%; fill:#fff; font-weight:800; }
 </style>
 </head>
 <body>
-<main>
-  <div>
-    <h1>Paul Prendke</h1>
-    <p>Produktdesign</p>
-  </div>
-  <p class="status">Under construction.<br>Mein Portfolio entsteht gerade.</p>
-  <div>
-    <p><a href="mailto:mail@paulprendke.de">mail@paulprendke.de</a></p>
-    <!-- Sobald impressum.html und datenschutz.html existieren, diese Zeile aktivieren:
-    <footer><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></footer>
-    -->
-  </div>
-</main>
+<div id="buehne"></div>
+<button id="zurueck" aria-label="Vorheriges Bild"></button>
+<button id="weiter" aria-label="Nächstes Bild"></button>
+<header>
+  <span id="titel"></span>
+  <span id="zaehler"></span>
+  <a href="mailto:mail@paulprendke.de">Kontakt</a>
+</header>
+<footer>
+  <svg viewBox="0 0 1000 110" role="img" aria-label="Paul Prendke">
+    <text x="0" y="100" font-size="130" textLength="1000" lengthAdjust="spacingAndGlyphs">PAUL PRENDKE</text>
+  </svg>
+</footer>
+<script>
+// HIER DEINE BILDER EINTRAGEN: Dateiname und Titel
+const bilder = [
+  { datei:"Prentke, Paul_Desk_2432.jpg", titel:"Projekt eins", farbe:"#c2462e" },
+  { datei:"TitelCOsia.png", titel:"Projekt zwei", farbe:"#2f4bd8" },
+  { datei:"P1870471.jpg", titel:"Projekt drei", farbe:"#2e7d5b" }
+];
+const buehne = document.getElementById("buehne");
+const slides = bilder.map(b => {
+  const d = document.createElement("div");
+  d.className = "slide";
+  d.style.backgroundColor = b.farbe;   // sichtbar, solange das Bild fehlt
+  d.style.backgroundImage = `url("${b.datei}")`;
+  buehne.appendChild(d);
+  return d;
+});
+let i = 0, timer;
+function zeige(n) {
+  slides[i].classList.remove("aktiv");
+  i = (n + bilder.length) % bilder.length;
+  slides[i].classList.add("aktiv");
+  document.getElementById("titel").textContent = bilder[i].titel;
+  document.getElementById("zaehler").textContent = `${i + 1}/${bilder.length}`;
+  clearTimeout(timer);
+  timer = setTimeout(() => zeige(i + 1), 4000);   // Wechsel alle 4 Sekunden
+}
+document.getElementById("zurueck").onclick = () => zeige(i - 1);
+document.getElementById("weiter").onclick = () => zeige(i + 1);
+addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") zeige(i - 1);
+  if (e.key === "ArrowRight") zeige(i + 1);
+});
+zeige(0);
+</script>
 </body>
 </html>
