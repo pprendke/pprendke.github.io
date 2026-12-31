@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dein Name – Produktdesign</title>
+<style>
+  :root { --grund:#2f4bd8; --karte:#fff; --text:#14183a; --linie:#ff5a36; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100vh; display:grid; place-items:center; padding:24px;
+         background:var(--grund); font-family:"Avenir Next","Segoe UI",sans-serif; }
+  /* Karte im Visitenkartenformat 85 x 55 */
+  main { position:relative; width:min(100%,510px); min-height:330px; padding:36px;
+         background:var(--karte); color:var(--text); border-radius:4px;
+         display:flex; flex-direction:column; justify-content:space-between; gap:32px; }
+  /* Maßlinie wie in einer technischen Zeichnung */
+  main::before { content:""; position:absolute; left:0; right:0; top:-18px; height:10px;
+         border:solid var(--linie); border-width:0 1px;
+         background:linear-gradient(var(--linie),var(--linie)) center/100% 1px no-repeat; }
+  h1 { font-size:clamp(2rem,8vw,2.8rem); line-height:1.05; }
+  p { line-height:1.5; }
+  a { color:var(--text); text-underline-offset:3px; overflow-wrap:anywhere; }
+  .status { font-weight:600; }
+  footer { font-size:.8rem; }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>Paul Prendke</h1>
+    <p>Produktdesign</p>
+  </div>
+  <p class="status">Under construction.<br>Mein Portfolio entsteht gerade.</p>
+  <div>
+    <p><a href="mailto:mail@paulprendke.de">mail@paulprendke.de</a></p>
+    <!-- Sobald impressum.html und datenschutz.html existieren, diese Zeile aktivieren:
+    <footer><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></footer>
+    -->
+  </div>
+</main>
+</body>
+</html>
