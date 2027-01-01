@@ -31,15 +31,9 @@
     svg.breit { display:none; }
     svg.schmal { display:block; }
   }
-  .zeile { position:relative; height:1.6em; margin:0 -16px 8px; font-size:clamp(16px,2vw,28px); }
-  .zeile span { position:absolute; transform:translateX(-50%); }
-  .zeile span:nth-child(1) { left:25%; }
-  .zeile span:nth-child(2) { left:50%; }
-  .zeile span:nth-child(3) { left:75%; }
   #kontakt { display:none; }
   @media (max-width:700px), (orientation:portrait) {
-    .zeile { display:none; }
-    header { align-items:flex-start; }
+      header { align-items:flex-start; }
     #kontakt { display:block; position:static; width:auto; margin-left:auto; color:#fff;
                font:inherit; text-shadow:inherit; pointer-events:auto; }
     nav { display:none; position:absolute; top:48px; right:16px; }
@@ -50,14 +44,20 @@
   #lauftext { display:inline-block; padding-left:16px; will-change:transform;
               font-family:"Reklame",monospace; letter-spacing:.02em;
               }
+  #zaehler { position:fixed; z-index:20; pointer-events:none; text-shadow:0 0 3px rgba(0,0,0,.25);
+             left:16px; top:calc(16px + env(safe-area-inset-top,0px)); }   /* Handy: oben links */
+  @media (hover:hover) and (pointer:fine) {
+    #zaehler { left:0; top:0; visibility:hidden; font-size:18px; }        /* Maus: Zähler = Cursor */
+    body, #zurueck, #weiter { cursor:none; }
+  }
 </style>
 </head>
 <body>
 <div id="buehne"></div>
+<div id="zaehler"></div>
 <button id="zurueck" aria-label="Vorheriges Bild"></button>
 <button id="weiter" aria-label="Nächstes Bild"></button>
 <header>
-  <span id="zaehler"></span>
   <!-- HIER DEINE PROFIL-LINKS EINTRAGEN -->
   <button id="kontakt" type="button" aria-expanded="false" aria-controls="links">Kontakt</button>
   <nav id="links">
@@ -68,7 +68,6 @@
   </nav>
 </header>
 <footer>
-  <div class="zeile"><span>product</span><span>furniture</span><span>design</span></div>
   <svg class="breit" viewBox="0 0 1000 110" role="img" aria-label="Paul Prendke">
     <text x="0" y="100" font-size="130" textLength="1000" lengthAdjust="spacingAndGlyphs">PAUL PRENDKE</text>
   </svg>
@@ -84,11 +83,11 @@
 // HIER DEINE BILDER EINTRAGEN: Desktop-Datei und Handy-Datei
 const handy = matchMedia("(max-width:700px), (orientation:portrait)");
 const bilder = [
-  { datei:"Desk 01.jpg", mobil:"Prentke, Paul_Desk_2525 porttrait.jpg" },
+  { datei:"Desk 01.jpg",    mobil:"Prentke, Paul_Desk_2525 porttrait.jpg" },
   { datei:"TitelCOsia.jpg", mobil:"TitelCOsia port.jpg" },
-  { datei:"Ludwig.jpg", mobil:"Ludwig port.jpg" },
-  { datei:"Aufschlag.jpg", mobil:"P1870471.jpg" },
-  { datei:"JunaTitel.jpg", mobil:"Juna port.png" }
+  { datei:"Ludwig.jpg",     mobil:"Ludwig port.jpg" },
+  { datei:"Aufschlag.jpg",  mobil:"P1870471.jpg" },
+  { datei:"JunaTitel.jpg",  mobil:"Juna port.png" }
 ];
 // Platzhalter, solange eine Bilddatei fehlt
 function platzhalter(n) {
@@ -193,6 +192,17 @@ ticker.addEventListener("pointercancel", loslassen);
 ["touchstart","touchend"].forEach(t => ticker.addEventListener(t, e => e.stopPropagation(), { passive:true }));
 
 setze(0);   // Neigung sofort anzeigen
+// Zähler folgt der Maus
+if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+  const z = document.getElementById("zaehler");
+  addEventListener("pointermove", e => {
+    z.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+    // Über Links und Lauftext erscheint der normale Zeiger
+    z.style.visibility = e.target.closest("a, #ticker") ? "hidden" : "visible";
+  });
+  document.documentElement.addEventListener("mouseleave", () => z.style.visibility = "hidden");
+}
+
 requestAnimationFrame(lauf);
 </script>
 </body>
