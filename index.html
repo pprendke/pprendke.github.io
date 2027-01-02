@@ -150,7 +150,7 @@ zeige(0);
 
 // ===== EINSTELLUNGEN LAUFTEXT =====
 const TEMPO = 180;   // Pixel pro Sekunde, größer = schneller
-// Start immer mit dem ersten Text, danach zufällig ein anderer. Zeilen ändern, löschen oder ergänzen.
+// Start immer mit dem ersten Text. Ein Text kommt erst wieder, wenn alle dran waren. Zeilen ändern, löschen oder ergänzen.
 const TEXTE = [
   "+++ Paul Prendke is a product and furniture designer working and living between Augsburg, Munich and Salzburg +++ Originally trained as a carpenter his approach is grounded in how things are actually made. After completing his studies, he now focuses his practice on promoting sustainable production and responsible consumption +++ Currently working with Nils Holger Moormann +++ Awards: Gute Form 2020 // dds-Preis der Arthur Franke’schen Stiftung 2022 // Landespreis Salzburg 2026 // Green Product Award 2026 // iF Design Student Award 2026 +++",
   "+++ Design is strongest when its about collaboration. Feel free to reach out if you see something of interest, think of anything cool or just want to let me know you stopped by +++",
@@ -162,14 +162,18 @@ const PAUSE = 3;     // Sekunden Wartezeit beim Laden und nach dem Scrollen
 // ==================================
 const ticker = document.getElementById("ticker");
 const lauftext = document.getElementById("lauftext");
+// Reihenfolge: Text eins, dann alle anderen in zufälliger Folge, jeder einmal
+const folge = TEXTE.slice(1);
+for (let k = folge.length - 1; k > 0; k--) {
+  const j = Math.floor(Math.random() * (k + 1));
+  [folge[k], folge[j]] = [folge[j], folge[k]];
+}
+folge.unshift(TEXTE[0]);
 let nummer = 0;
-lauftext.textContent = TEXTE[nummer];
+lauftext.textContent = folge[0];
 function naechsterText() {
-  if (TEXTE.length < 2) return;
-  let neu;
-  do { neu = Math.floor(Math.random() * TEXTE.length); } while (neu === nummer);
-  nummer = neu;
-  lauftext.textContent = TEXTE[nummer];
+  nummer = (nummer + 1) % folge.length;
+  lauftext.textContent = folge[nummer];
 }
 let x = 0, zuletzt = performance.now(), weiterAb = zuletzt + PAUSE * 1000, griff = null;
 
