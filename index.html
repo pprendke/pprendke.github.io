@@ -76,8 +76,8 @@
     <text x="0" y="155" font-size="204" textLength="557" lengthAdjust="spacingAndGlyphs">PAUL</text>
     <text x="0" y="330" font-size="204" textLength="1000" lengthAdjust="spacingAndGlyphs">PRENDKE</text>
   </svg>
-  <!-- LAUFTEXT: Text zwischen <span> und </span> ändern -->
-  <div id="ticker"><span id="lauftext">Paul Prendke is product and furniture designer working and living between Augsburg, Munich and Salzburg +++ Originally trained as a carpenter his approach is grounded in how things are actually made. After completing his studies, he now focuses his practice on promoting sustainable production and responsible consumption +++ Currently working with Nils Holger Moormann +++ Awards: Gute Form 2020 // dds-Preis der Arthur Franke’schen Stiftung 2022 // Landespreis Salzburg 2026 // Green Product Award 2026 // iF Design Student Award 2026 +++ Design is strongest when its about collaboration. Feel free to reach out if you see something of interest, think of anything cool or just want to let me know you stopped by                                             </span></div>
+  <!-- LAUFTEXTE: unten im Script bei TEXTE ändern -->
+  <div id="ticker"><span id="lauftext"></span></div>
 </footer>
 <script>
 // HIER DEINE BILDER EINTRAGEN: Desktop-Datei und Handy-Datei
@@ -150,16 +150,32 @@ zeige(0);
 
 // ===== EINSTELLUNGEN LAUFTEXT =====
 const TEMPO = 180;   // Pixel pro Sekunde, größer = schneller
+// Start immer mit dem ersten Text, danach zufällig ein anderer. Zeilen ändern, löschen oder ergänzen.
+const TEXTE = [
+  "+++ Paul Prendke is a product and furniture designer working and living between Augsburg, Munich and Salzburg +++ Originally trained as a carpenter his approach is grounded in how things are actually made. After completing his studies, he now focuses his practice on promoting sustainable production and responsible consumption +++ Currently working with Nils Holger Moormann +++ Awards: Gute Form 2020 // dds-Preis der Arthur Franke’schen Stiftung 2022 // Landespreis Salzburg 2026 // Green Product Award 2026 // iF Design Student Award 2026 +++",
+  "+++ Design is strongest when its about collaboration. Feel free to reach out if you see something of interest, think of anything cool or just want to let me know you stopped by +++",
+  "+++ Design with purpose // build with care // for the benefit of all +++"
+  "+++ :) +++"
+];
 const NEIGUNG = 0;   // Schräge in Grad: 0 = gerade, 8 = leicht, 15 = stark
 const PAUSE = 3;     // Sekunden Wartezeit beim Laden und nach dem Scrollen
 // ==================================
 const ticker = document.getElementById("ticker");
 const lauftext = document.getElementById("lauftext");
+let nummer = 0;
+lauftext.textContent = TEXTE[nummer];
+function naechsterText() {
+  if (TEXTE.length < 2) return;
+  let neu;
+  do { neu = Math.floor(Math.random() * TEXTE.length); } while (neu === nummer);
+  nummer = neu;
+  lauftext.textContent = TEXTE[nummer];
+}
 let x = 0, zuletzt = performance.now(), weiterAb = zuletzt + PAUSE * 1000, griff = null;
 
 function setze(neu) {
   const links = -lauftext.offsetWidth, rechts = ticker.clientWidth;
-  if (neu < links) neu = rechts;       // durchgelaufen: kommt von rechts neu
+  if (neu < links) { neu = rechts; naechsterText(); }  // durchgelaufen: neuer Text von rechts
   else if (neu > rechts) neu = links;  // beim Zurückscrollen
   x = neu;
   lauftext.style.transform = `translateX(${x}px) skewX(${-NEIGUNG}deg)`;
